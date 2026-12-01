@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Round trips, deterministic output, repeated data and malformed experimental streams."""
+import os, pathlib, random, subprocess, tempfile
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BINARY = pathlib.Path(os.environ.get('BOA_BINARY', ROOT/'native/boa')).resolve()
+with tempfile.TemporaryDirectory() as temporary:
+    root = pathlib.Path(temporary)
+    rng = random.Random(58)
+    cases = [b'', b'A', bytes(range(256)), b'A'*100000,
+             (b'The population was 12345 in 1998.\n'*4000), rng.randbytes(200000),
+             (rng.randbytes(10000)+b' repeated phrase '*1000)*40]
+    for i, data in enumerate(cases):
+        source = root/f'in{i}'; source.write_bytes(data)
+        for mode in ('on','off'):
+            archive=root/f'{i}-{mode}.bxm'; output=root/f'{i}-{mode}.out'
+            def run(action, src, dst, success=True):
+                p=subprocess.run([str(BINARY),'--experimental-copy',action,'32',str(src),str(dst),mode],capture_output=True)
+                assert (p.returncode==0)==success, p.stderr.decode(errors='replace')
+                assert b'runtime error:' not in p.stderr and b'AddressSanitizer' not in p.stderr, p.stderr
+            run('encode',source,archive); run('decode',archive,output)
+            assert output.read_bytes()==data
+            second=root/'second'; run('encode',source,second)
+            assert archive.read_bytes()==second.read_bytes(); second.unlink()
+            broken=root/'broken'; broken.write_bytes(archive.read_bytes()[:-1])
+            run('decode',broken,root/'bad-output',False)
+            assert not (root/'bad-output').exists()
+            corrupt=bytearray(archive.read_bytes()); corrupt[12]^=1; broken.write_bytes(corrupt)
+            run('decode',broken,root/'bad-output',False)
+            assert not (root/'bad-output').exists()
+    print('14 experimental round trips, deterministic encoding, repeated data, truncation and CRC rejection passed')

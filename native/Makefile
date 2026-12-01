@@ -47,7 +47,7 @@ boa-encoder: encoder.c range_encoder.h model_state.h encode_model.h $(SOURCES) M
 test-encoder: all
 	python3 ../tests/encoder_compat.py
 
-boa: boa.c archive_index.h archive_extract.h file_selection.h archive_edit.h encoder.c decoder.c range_encoder.h model_state.h encode_model.h $(SOURCES) Makefile .build-config boa-decoder
+boa: boa.c copy_mixer.h archive_index.h archive_extract.h file_selection.h archive_edit.h encoder.c decoder.c range_encoder.h model_state.h encode_model.h $(SOURCES) Makefile .build-config boa-decoder
 	$(CC) $(CPPFLAGS) $(CFLAGS) boa.c $(LDFLAGS) -o $@
 
 .PHONY: test-parity

@@ -69,3 +69,9 @@ process RSS. Input mappings and I/O need additional memory. Extended budgets use
 fixed logical 64-bit node costs even on i686, making the stream ABI-independent.
 At legacy settings, native 64-bit pointers increase actual model RAM compared
 with the original program; preserving context counts preserves compatibility.
+
+## Experimental copy mixture
+
+`boa --experimental-copy` selects a separate single-file research format with
+exact-copy predictors and an online integer mixer. See [EXPERIMENTAL.md](EXPERIMENTAL.md)
+for commands, memory accounting, model differences and benchmark methodology.

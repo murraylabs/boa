@@ -6,6 +6,7 @@
 #include "archive_extract.h"
 #include "file_selection.h"
 #include "archive_edit.h"
+#include "copy_mixer.h"
 
 static int usage(FILE *stream, int status)
 {
@@ -19,6 +20,7 @@ static int usage(FILE *stream, int status)
         "             -p0 no paths, -pr recursed paths (default), -ps full paths,\n"
         "             -Xpattern exclude, -S include hidden/system\n"
         "Memory above 15 uses the extended format; i686 maximum is 1024 MiB.\n"
+        "Experimental: --experimental-copy encode|decode MEMORY INPUT OUTPUT on|off\n"
         "Extensions: --output DIR (extract; default current directory),\n"
         "            --force-compress, -- ends options\n"
         "Missing archive extensions default to .b58. Existing extracted files\n"
@@ -126,6 +128,8 @@ int main(int argc, char **argv)
         return usage(stdout, 0);
     if (argc < 2)
         return usage(stderr, 2);
+    if (argc > 1 && !strcmp(argv[1], "--experimental-copy"))
+        return copy_main(argc, argv);
     Options options = parse_options(argc, argv);
     if (options.command == COMMAND_ADD || options.command == COMMAND_DELETE) {
         write_or_edit_archive(&options);
