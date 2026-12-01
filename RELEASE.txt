@@ -29,3 +29,9 @@ A locally generated package does not by itself establish a passing Actions run.
 Native Windows needs an OS compatibility layer. Modern macOS additionally needs
 a 64-bit/offset-based model port; adding CI runner labels is not sufficient.
 See PROVENANCE.txt before reusing or redistributing reconstructed source.
+
+Review fixes in rc.2: reject empty extraction paths, canonicalize stored path
+separators before archive updates, validate explicit-file symlink parents,
+and reject file/directory conflicts among new inputs. CI publication can resume
+partial uploads without replacing already-published bytes. Fresh-clone fixture
+fetching creates its download directory. Regression tests cover these cases.

@@ -77,34 +77,6 @@ static bool input_excluded(const Options *options, const char *path)
            input_info.st_dev == archive_info.st_dev && input_info.st_ino == archive_info.st_ino;
 }
 
-static void add_input(InputList *list, const Options *options,
-                      const char *path, const char *relative)
-{
-    struct stat info;
-    if (lstat(path, &info) || !S_ISREG(info.st_mode))
-        die("input must be a regular file (symlinks are not followed)");
-    unsigned attributes = file_dos_attributes(path, &info);
-    if ((!options->include_hidden && (attributes & 6)) || input_excluded(options, path))
-        return;
-    const char *name = options->paths == PATHS_NONE ? base_name(path) :
-                       options->paths == PATHS_RECURSED ? relative : path;
-    while (!strncmp(name, "./", 2))
-        name += 2;
-    InputFile entry = {.attributes = attributes};
-    encode_filename(entry.encoded_name, name);
-    for (size_t i = 0; i < list->count; ++i) {
-        if (!strcasecmp(list->files[i].name, name)) {
-            if (!strcmp(list->files[i].disk_path, path))
-                return; /* overlapping user patterns */
-            die("multiple input files map to the same archive pathname");
-        }
-    }
-    entry.disk_path = copy_string(path);
-    entry.name = copy_string(name);
-    list->files = checked_realloc(list->files, (list->count + 1) * sizeof(entry));
-    list->files[list->count++] = entry;
-}
-
 static void check_input_directory(const char *path)
 {
     char checked[PATH_MAX];
@@ -123,6 +95,54 @@ static void check_input_directory(const char *path)
         if (!saved)
             break;
     }
+}
+
+static void add_input(InputList *list, const Options *options,
+                      const char *path, const char *relative)
+{
+    /* lstat protects only the final component; inspect explicit-file parents
+     * too, not just the directories reached through recursive scanning. */
+    char parent[PATH_MAX];
+    if (strlen(path) >= sizeof(parent))
+        die("input path too long");
+    strcpy(parent, path);
+    char *slash = strrchr(parent, '/');
+    if (!slash)
+        parent[0] = 0;
+    else if (slash == parent)
+        slash[1] = 0;
+    else
+        *slash = 0;
+    check_input_directory(parent);
+    struct stat info;
+    if (lstat(path, &info) || !S_ISREG(info.st_mode))
+        die("input must be a regular file (symlinks are not followed)");
+    unsigned attributes = file_dos_attributes(path, &info);
+    if ((!options->include_hidden && (attributes & 6)) || input_excluded(options, path))
+        return;
+    const char *name = options->paths == PATHS_NONE ? base_name(path) :
+                       options->paths == PATHS_RECURSED ? relative : path;
+    while (!strncmp(name, "./", 2))
+        name += 2;
+    char normalized[PATH_MAX];
+    if (strlen(name) >= sizeof(normalized))
+        die("archive pathname too long");
+    strcpy(normalized, name);
+    normalize_separators(normalized);
+    name = normalized;
+    InputFile entry = {.attributes = attributes};
+    encode_filename(entry.encoded_name, name);
+    for (size_t i = 0; i < list->count; ++i) {
+        if (!strcasecmp(list->files[i].name, name)) {
+            if (!strcmp(list->files[i].disk_path, path))
+                return; /* overlapping user patterns */
+            die("multiple input files map to the same archive pathname");
+        }
+    }
+    entry.disk_path = copy_string(path);
+    entry.name = copy_string(name);
+    list->files = checked_realloc(list->files, (list->count + 1) * sizeof(entry));
+    list->files[list->count++] = entry;
 }
 
 static void scan_directory(InputList *list, const Options *options,

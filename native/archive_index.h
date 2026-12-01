@@ -39,7 +39,7 @@ static char *copy_string(const char *text)
 
 static void join_path(char *result, size_t capacity, const char *left, const char *right)
 {
-    if (snprintf(result, capacity, "%s%s%s", left, *left ? "/" : "", right) >= (int)capacity)
+    if (snprintf(result, capacity, "%s%s%s", left, *left && left[strlen(left) - 1] != '/' ? "/" : "", right) >= (int)capacity)
         die("path too long");
 }
 
@@ -51,9 +51,18 @@ static const char *base_name(const char *path)
 
 static void normalize_separators(char *path)
 {
-    for (char *p = path; *p; ++p)
-        if (*p == '\\')
-            *p = '/';
+    /* One spelling for selection, duplicate checks and stored filenames.
+     * Preserve a root slash, but collapse repeated and trailing separators. */
+    char *output = path;
+    for (const char *input = path; *input; ++input) {
+        char byte = *input == '\\' ? '/' : *input;
+        if (byte == '/' && output > path && output[-1] == '/')
+            continue;
+        *output++ = byte;
+    }
+    if (output > path + 1 && output[-1] == '/')
+        --output;
+    *output = 0;
 }
 
 static bool dos_pattern(const char *pattern, const char *name)

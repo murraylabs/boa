@@ -167,11 +167,43 @@ with tempfile.TemporaryDirectory(prefix='boa-parity-errors-') as temporary:
     (d/'INPUTS').mkdir();(d/'INPUTS/TREE').write_bytes(b'file instead of directory')
     saved=(d/'TREE.B58').read_bytes()
     native(d,'-p0','TREE.B58','INPUTS/TREE',ok=False);assert (d/'TREE.B58').read_bytes()==saved
+    # Review regressions: reject empty output before scanning uninitialized path bytes.
+    failure=native(d,'-x','PLAIN.b58','--output','',ok=False)
+    assert b'--output' in failure.stderr and failure.returncode==1
+    assert (d/'PLAIN.b58').read_bytes()==original
+
+    # Alternate slash spellings must replace a record, not create a duplicate.
+    (d/'NORMAL').mkdir();(d/'NORMAL/A.TXT').write_bytes(b'first version')
+    native(d,'-ps','NORMAL.B58','NORMAL/A.TXT')
+    for spelling in ['NORMAL/', 'NORMAL///', 'NORMAL//A.TXT', 'NORMAL\\A.TXT']:
+        content=('updated through '+spelling).encode()
+        (d/'NORMAL/A.TXT').write_bytes(content)
+        native(d,'-a','-ps','NORMAL.B58',spelling)
+        members=archive(d/'NORMAL.B58')['members']
+        assert len(members)==1 and members[0].name=='NORMAL/A.TXT'
+        native(d,'-t','NORMAL.B58')
+    native(d,'-x','NORMAL.B58','--output','NORMALOUT')
+    assert (d/'NORMALOUT/NORMAL/A.TXT').read_bytes()==content
+
+    # Explicit files must not bypass parent symlink checks without -r.
+    native(d,'EXPLICIT.B58','SYMDIR/X/SAME',ok=False)
+    assert not (d/'EXPLICIT.B58').exists()
+    native(d,'-a','PLAIN.b58','SYMDIR/X/SAME',ok=False)
+    assert (d/'PLAIN.b58').read_bytes()==original
+
+    # Reject parent/child conflicts among new inputs, including case folding.
+    (d/'FIRST').mkdir();(d/'FIRST/foo').write_bytes(b'parent file')
+    (d/'SECOND/FOO').mkdir(parents=True);(d/'SECOND/FOO/bar').write_bytes(b'child file')
+    for inputs in [('FIRST','SECOND'),('SECOND','FIRST')]:
+        native(d,'-a','-r','-pr','INTRA.B58',*inputs,ok=False)
+        assert not (d/'INTRA.B58').exists()
+        native(d,'-a','-r','-pr','PLAIN.b58',*inputs,ok=False)
+        assert (d/'PLAIN.b58').read_bytes()==original
     native(d,'-d','PLAIN.b58','*');assert not names(d/'PLAIN.b58');native(d,'-t','PLAIN.b58')
     assert not list(d.glob('.boa-write-*')) and not list(d.rglob('.boa-stage-*'))
     native(solid,'-a','N.B58','DIR/A.TXT',ok=False)
     native(solid,'-d','N.B58','*',ok=False)
-checks += ['posix_hidden_system_attributes','default_extension_and_cwd_extraction','transactional_failure_checks','delete_all','solid_edit_refused']
+checks += ['posix_hidden_system_attributes','default_extension_and_cwd_extraction','transactional_failure_checks','delete_all','solid_edit_refused','empty_output_rejected','normalized_update_paths','explicit_file_parent_symlink_rejected','intra_input_path_conflicts']
 report=dict(work_directory=str(work),original_executable_sha256=hashlib.sha256((work/'BOA.EXE').read_bytes()).hexdigest(),bidirectional_cases=rows,additional_checks=checks)
 (ROOT/'results/archive-parity.json').write_text(json.dumps(report,indent=2)+'\n')
 print('All archive parity checks passed:',work,flush=True)

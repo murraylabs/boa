@@ -67,7 +67,7 @@ static Options parse_options(int argc, char **argv)
             options.command = command;
             command_seen = true;
         } else if (switches && !strcmp(arg, "--output")) {
-            if (++i == argc || options.output)
+            if (++i == argc || !argv[i][0] || options.output)
                 die("--output requires one directory");
             options.output = argv[i];
         } else if (switches && arg[0] == '-') {

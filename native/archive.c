@@ -49,6 +49,7 @@ static void member_name(char *dst,size_t capacity,const char *raw) {
  if(!*dst)die("empty member path");
 }
 static void make_directories(char *path,int include_last) {
+ if(!*path)die("empty directory path");
  for(char *p=path+1;;p++) {
   if(*p!='/'&&*p)continue;
   char saved=*p;

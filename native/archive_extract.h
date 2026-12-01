@@ -29,6 +29,8 @@ static void remember_created_path(const char *path)
 
 static void make_output_directories(char *path, bool include_last)
 {
+    if (!*path)
+        die("empty directory path");
     for (char *p = path + 1;; ++p) {
         if (*p && *p != '/')
             continue;

@@ -60,6 +60,11 @@ static void check_edit_paths(const ArchiveIndex *old, const InputList *inputs)
 {
     for (size_t i = 0; i < inputs->count; ++i) {
         const char *name = inputs->files[i].name;
+        for (size_t j = 0; j < i; ++j) {
+            const char *other = inputs->files[j].name;
+            if (path_is_parent(name, other) || path_is_parent(other, name))
+                die("input files would create a file/directory path conflict");
+        }
         for (size_t j = 0; j < old->count; ++j) {
             const ArchiveMember *member = &old->members[j];
             if (replaced_member(member, inputs))
