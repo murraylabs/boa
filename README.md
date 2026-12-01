@@ -90,8 +90,8 @@ The extended synthetic runs completed: seven paired round trips, with the alphab
 checksum-pinned original BOA/Calgary inputs, and runs both-direction compatibility
 and CLI tests, plus cross-ABI extended-memory and sanitizer checks.
 The manual **Publish Linux release** action rebuilds and tests the selected `main`
-commit, then packages its i686 executable, matching C sources and checksums.
-That publisher remains i686-only; the 64-bit build is available from source.
+commit, then packages its x86-64 executable, matching C sources and checksums.
+Publication is Linux x86-64 only; i686 remains a compatibility test target.
 Only `gurumeditati0n` can initiate or rerun publication, and only from `main`.
 To publish, choose Actions → Publish Linux release → Run workflow, select `main`,
 and enter a new version. Approve the pending `release` environment deployment
@@ -106,10 +106,10 @@ To reproduce the CI setup on an Ubuntu x86_64 host, install `gcc-multilib`,
 `libc6-dev-i386`, `dosbox` and `python3`, then run:
 
 ```sh
-make -C native ARCH=32
+make -C native ARCH=64
 python3 scripts/prepare_ci.py
-make -C native ARCH=32 test-parity test-encoder test
-python3 scripts/package_release.py --version v0.1.0-rc.1
+make -C native ARCH=64 test-parity test-encoder test
+python3 scripts/package_release.py --version v0.2.0-rc.1
 ```
 
 Linux is currently the only native build target. Windows and modern macOS need
