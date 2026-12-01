@@ -1,0 +1,30 @@
+{
+  "sha256": "c31bba4489b63d76561e84ecce4fc3f5a5d4900fb85515dc643f57362c41c49f",
+  "coff_offset": 2048,
+  "machine": "0x14c",
+  "symbol_count": 0,
+  "symbol_table_offset": 0,
+  "sections": [
+    {
+      "name": ".text",
+      "virtual_address": 4264,
+      "size": 97112,
+      "raw_offset": 168,
+      "flags": 32
+    },
+    {
+      "name": ".data",
+      "virtual_address": 101376,
+      "size": 6656,
+      "raw_offset": 97280,
+      "flags": 64
+    },
+    {
+      "name": ".bss",
+      "virtual_address": 108032,
+      "size": 167936,
+      "raw_offset": 0,
+      "flags": 128
+    }
+  ]
+}

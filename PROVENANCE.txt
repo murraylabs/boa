@@ -1,0 +1,22 @@
+This is a research reconstruction of Ian Sutton's BOA Constrictor 0.58b.
+It is not an official release by Ian Sutton and is not claimed as a newly
+licensed open-source implementation.
+
+Original attribution: Copyright (c) 1997, 1998 Ian Sutton. All Rights Reserved.
+The original README allows free distribution of the complete original program
+with all its original files and no charge. It does not supply a source license
+for this reconstruction. No replacement license is assigned to vendor-derived
+material in this repository or package.
+
+native/model_generated.c and native/initial_data.h derive from analysis of the
+original executable. Other C files implement the surrounding reconstruction,
+encoder decisions, archive operations and command line. Keep this provenance
+with the sources; the recovery is not described as an independent clean-room
+implementation. This package excludes the vendor executable and downloaded
+corpora. Tests fetch the complete original distribution by pinned checksum.
+
+Original distribution:
+https://www.sac.sk/download/pack/boa058.zip
+SHA256: 8576e880e22857d8b00792c69eddcbd5b710b48d1976a655ad97862802d8b3ca
+BOA.EXE SHA256:
+c31bba4489b63d76561e84ecce4fc3f5a5d4900fb85515dc643f57362c41c49f
