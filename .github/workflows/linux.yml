@@ -8,6 +8,9 @@ permissions:
   contents: read
 jobs:
   linux:
+    strategy:
+      matrix:
+        arch: [32, 64]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -19,7 +22,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-multilib libc6-dev-i386 dosbox python3
       - name: Build C executables
-        run: make -C native
+        run: make -C native ARCH=${{ matrix.arch }}
       - name: Prepare checksum-pinned oracle and corpus
         run: python3 scripts/prepare_ci.py
       - name: Test both directions against original BOA
@@ -28,16 +31,56 @@ jobs:
           python3 tests/encoder_compat.py
       - name: Test native CLI and malformed archives
         run: |
-          make -C native test
+          make -C native ARCH=${{ matrix.arch }} test
           python3 tests/release_tools.py
           python3 tests/release_tags.py
       - name: Preserve test reports and packages
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: linux-i686-evidence
+          name: linux-${{ matrix.arch }}-evidence
           path: |
             results/*.json
             evidence/*.log
             dist/*
+          if-no-files-found: warn
+
+  portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install multilib compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib libc6-dev-i386
+      - name: Build both ABIs
+        run: |
+          mkdir -p work
+          make -C native ARCH=64
+          cp native/boa work/boa64
+          make -C native ARCH=32
+          cp native/boa work/boa32
+      - name: Verify identical archives across ABIs and extended memory
+        run: |
+          python3 tests/portable_model.py --binary work/boa64 --peer work/boa32 --large
+          cp results/portable-model.json results/portable-cross-abi.json
+      - name: Check model bounds with sanitizers
+        run: |
+          gcc -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer native/boa.c -o work/boa-sanitize
+          ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 python3 tests/portable_model.py --binary work/boa-sanitize
+      - name: Check review regressions
+        run: |
+          gcc -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/model_regressions.c -o work/model-regressions
+          gcc -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer native/decoder.c -o work/decoder-sanitize
+          ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 python3 tests/review_regressions.py --boa work/boa64 --decoder work/decoder-sanitize --core work/model-regressions
+          python3 tests/build_architecture.py
+      - name: Preserve portability evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: portable-model-evidence
+          path: results/portable-*.json
           if-no-files-found: warn

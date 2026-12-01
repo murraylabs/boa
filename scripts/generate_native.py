@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build a source-level 32-bit reconstruction from reviewed Ghidra exports.
+"""Regenerate the historical 32-bit reference from reviewed Ghidra exports.
+Normal builds use portable_model.c; these artifacts are forensic references.
 Original machine code is never linked or executed by the resulting decoder.
 """
 import pathlib,re,subprocess,json

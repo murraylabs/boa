@@ -18,3 +18,5 @@ evidence/*.log
 evidence/*.coff
 evidence/*disassembly*
 results/
+
+native/.build-config*

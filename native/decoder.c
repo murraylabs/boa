@@ -9,15 +9,15 @@ static void decode_member(uint original,uint packed,uint method,int filter,int s
     if(original!=packed)die("stored length mismatch");
     unsigned char buf[16384];uint remaining=packed,crc=boa_crc_start();
     while(remaining){uint n=remaining>sizeof(buf)?sizeof(buf):remaining;if(fread(buf,1,n,input_file)!=n)die("truncated stored data");if(fwrite(buf,1,n,output_file)!=n)die("output error");output_count+=n;crc=boa_crc_update(crc,buf,n);remaining-=n;}
-    M32(0x42f3c)=boa_crc_finish(crc);
+    decoded_crc=boa_crc_finish(crc);
    }else if(method==1||method==2){
     boa_decode_stream(1,2,method==2,original,filter,stride,progress);
    }else{
     if(original||packed)die("nonempty directory member");
-    M32(0x42f3c)=0;
+    decoded_crc=0;
    }
    if(output_count-output_begin!=original)die("decoded length mismatch");
-   if(M32(0x42f3c)!=expected_crc)die("decoded CRC mismatch");
+   if(decoded_crc!=expected_crc)die("decoded CRC mismatch");
    if(fseek(input_file,begin+packed,SEEK_SET))die("input seek failed");
 }
 #include "archive.c"
@@ -39,7 +39,7 @@ int boa_decoder_main(int argc,char **argv){
   fseek(input_file,0,SEEK_END);input_remaining=ftell(input_file);rewind(input_file);
   uint original=strtoul(argv[3],0,10);initialize_model(strtoul(argv[4],0,10));
   boa_decode_stream(1,2,0,original,atoi(argv[5]),atoi(argv[6]),progress);
-  fprintf(stderr,"crc32=%08x\n",M32(0x42f3c));
+  fprintf(stderr,"crc32=%08x\n",decoded_crc);
  }
  fclose(input_file);if(fclose(output_file))die("write failed");return 0;
 }

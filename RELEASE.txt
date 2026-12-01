@@ -1,7 +1,10 @@
-BOA reconstruction v1 — Linux/i686 research release candidate
+BOA reconstruction v2 — portable model Linux research build
 
 Includes the C boa executable, matching C sources and command documentation.
-The BOA 0.58b format and 1–15 MiB model settings are unchanged.
+Settings 1–15 retain the original BOA 0.58b format and model counts.
+Larger settings use the experimental 0x3b format; see native/FORMAT.md.
+The default source build is x86-64, with budgets up to 8192 MiB.
+The existing publishing action explicitly builds i686, capped at 1024 MiB.
 
 Runtime: x86 Linux with 32-bit glibc 2.38 or later and CP437 iconv support.
 The build/test target is Ubuntu 24.04 x86_64 with libc6-i386 installed. This is not a static executable or a native Windows/macOS
@@ -18,7 +21,7 @@ Supports add/update, path and flat extraction, listing, deletion, integrity
 tests, recursive path modes, exclusions, hidden/system selection, and solid
 encoding. Ordinary archive edits preserve untouched compressed records.
 
-Limits: 32-bit x86 Linux; files/archives below 2 GiB; no automatic multimedia
+Limits: files/archives below 2 GiB; no automatic multimedia
 preprocessing on encoding; no overwrite prompts; POSIX filesystem differences.
 See native/CLI.md for exact compatibility scope and test methodology.
 
@@ -26,8 +29,8 @@ Tests compare both directions with original BOA 0.58b under DOSBox. The checked
 in workflow builds and runs these tests before attaching release artifacts.
 A locally generated package does not by itself establish a passing Actions run.
 
-Native Windows needs an OS compatibility layer. Modern macOS additionally needs
-a 64-bit/offset-based model port; adding CI runner labels is not sufficient.
+Native Windows needs an OS compatibility layer. Modern macOS also needs
+platform compatibility and validation; adding CI runner labels is not sufficient.
 See PROVENANCE.txt before reusing or redistributing reconstructed source.
 
 Included pre-release review fixes: reject empty extraction paths, canonicalize stored path

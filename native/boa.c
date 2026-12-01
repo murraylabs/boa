@@ -10,14 +10,15 @@
 static int usage(FILE *stream, int status)
 {
     fprintf(stream,
-        "BOA reconstruction v1 (BOA 0.58b format)\n"
+        "BOA reconstruction v2 (legacy and extended-memory formats)\n"
         "Usage: boa [command] [options] ARCHIVE [FILES/PATTERNS...]\n"
         "Commands: -a add/update (default), -x extract paths, -e extract flat,\n"
         "          -v list, -d delete, -t verify\n"
         "Aliases:  encode, decode, extract, list, delete, test\n"
-        "Add options: -m1..15 (default 15), -s solid, -r recursive,\n"
+        "Add options: -m1..8192 MiB (default 15), -s solid, -r recursive,\n"
         "             -p0 no paths, -pr recursed paths (default), -ps full paths,\n"
         "             -Xpattern exclude, -S include hidden/system\n"
+        "Memory above 15 uses the extended format; i686 maximum is 1024 MiB.\n"
         "Extensions: --output DIR (extract; default current directory),\n"
         "            --force-compress, -- ends options\n"
         "Missing archive extensions default to .b58. Existing extracted files\n"
@@ -43,11 +44,7 @@ static bool parse_command(const char *arg, Command *command)
 
 static unsigned parse_memory(const char *text)
 {
-    char *end;
-    unsigned long value = strtoul(text, &end, 10);
-    if (!*text || *end || value < 1 || value > 15)
-        die("memory must be 1..15 MiB");
-    return value;
+    return parse_model_memory(text);
 }
 
 static Options parse_options(int argc, char **argv)

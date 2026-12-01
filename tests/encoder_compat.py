@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory(prefix='boa-encoder-errors-') as temporary:
     source=folder/'INPUT';source.write_bytes(b'hello')
     existing=folder/'existing.b58';existing.write_bytes(b'keep')
     failures=[([str(existing),str(source)],existing),
-              (['-m','16',str(folder/'invalid.b58'),str(source)],folder/'invalid.b58'),
+              (['-m','8193',str(folder/'invalid.b58'),str(source)],folder/'invalid.b58'),
               ([str(folder/'missing.b58'),str(folder/'absent')],folder/'missing.b58'),
               ([str(folder/'duplicate.b58'),str(source),str(source)],folder/'duplicate.b58')]
     for args,destination in failures:

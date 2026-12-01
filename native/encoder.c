@@ -112,18 +112,14 @@ int boa_encoder_main(int argc, char **argv)
             force_compression = true;
             ++arg;
         } else if (!strcmp(argv[arg], "-m") && arg + 1 < argc) {
-            char *end;
-            unsigned long value = strtoul(argv[arg + 1], &end, 10);
-            if (!*argv[arg + 1] || *end || value < 1 || value > 15)
-                die("memory must be 1..15 MiB");
-            memory = value;
+            memory = parse_model_memory(argv[arg + 1]);
             arg += 2;
         } else {
             die("unknown encoder option");
         }
     }
     if (argc - arg < 2) {
-        fprintf(stderr, "usage: boa-encoder [-m 1..15] [--force-compress] ARCHIVE FILE...\n");
+        fprintf(stderr, "usage: boa-encoder [-m 1..8192] [--force-compress] ARCHIVE FILE...\n");
         return 2;
     }
     const char *destination = argv[arg++];
@@ -139,8 +135,7 @@ int boa_encoder_main(int argc, char **argv)
     unfinished_archive = destination;
     atexit(remove_unfinished_archive);
     initialize_model(memory);
-    const uint8_t header[] = {'B', 'O', 'A', 0, 0x3a, 0, memory};
-    write_bytes(archive, header, sizeof(header));
+    write_archive_header(archive, false, memory);
     for (; arg < argc; ++arg)
         encode_member_named(archive, argv[arg], archive_basename(argv[arg]),
                             force_compression, false, false, 0x20);

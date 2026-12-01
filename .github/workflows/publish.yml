@@ -26,7 +26,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-multilib libc6-dev-i386 dosbox python3
       - name: Build C executables
-        run: make -C native
+        run: make -C native ARCH=32
       - name: Prepare checksum-pinned oracle and corpus
         run: python3 scripts/prepare_ci.py
       - name: Test both directions against original BOA
@@ -35,7 +35,7 @@ jobs:
           python3 tests/encoder_compat.py
       - name: Test native CLI and malformed archives
         run: |
-          make -C native test
+          make -C native ARCH=32 test
           python3 tests/release_tools.py
           python3 tests/release_tags.py
       - name: Package tested executable

@@ -1,18 +1,6 @@
 /* Encoding decisions paired with the recovered decoder's probability model.
  * Context construction, adaptive escapes, LRU eviction and updates are shared.
  */
-static unsigned symbol_weight(const BoaContext *context, const BoaSymbol *symbol)
-{
-    unsigned weight = symbol->frequency * 8;
-    if (symbol->symbol == match_symbol && match_length > 5) {
-        weight = (match_length - 1) * weight / 4;
-        unsigned other_weight = (context->total_frequency - symbol->frequency) * 8;
-        if (other_weight + weight > 14000)
-            weight = 14000 - other_weight;
-    }
-    return weight;
-}
-
 static bool encode_context(BoaRangeEncoder *coder, BoaContext *context, uint8_t byte)
 {
     if (context->distinct_symbols == 1) {
@@ -21,7 +9,7 @@ static bool encode_context(BoaRangeEncoder *coder, BoaContext *context, uint8_t 
             return false;
         unsigned hit_weight;
         int escape_weight;
-        boa_singleton_weights((int)context, symbol->frequency, &hit_weight, &escape_weight);
+        boa_singleton_weights(context, symbol->frequency, &hit_weight, &escape_weight);
         unsigned total = hit_weight + escape_weight;
         if (byte == symbol->symbol) {
             range_encode(coder, 0, hit_weight, total);
@@ -45,7 +33,7 @@ static bool encode_context(BoaRangeEncoder *coder, BoaContext *context, uint8_t 
     }
     if (!total)
         return false;
-    unsigned escape_weight = boa_escape_weight((int)context);
+    unsigned escape_weight = boa_escape_weight(context);
     if (selected_weight) {
         range_encode(coder, selected_low, selected_low + selected_weight,
                      total + escape_weight);
@@ -81,7 +69,7 @@ static int encode_symbol(BoaRangeEncoder *coder, int order, uint8_t byte)
         BoaContext *context = active_contexts[selected];
         context_succeeded = encode_context(coder, context, byte);
         if (first_escape_decision) {
-            boa_update_escape_tables((int)context, selected, context_succeeded);
+            boa_update_escape_tables(context, selected, context_succeeded);
             first_escape_decision = 0;
         }
         if (context_succeeded)
@@ -116,33 +104,6 @@ static void encode_length(BoaRangeEncoder *coder, uint32_t *counts, unsigned len
             counts[10] += counts[i];
         }
     }
-}
-
-static void refresh_history_hash(void)
-{
-    const uint8_t *tail = history_bytes + history_position - 8;
-    history_high = history_low = 0;
-    for (unsigned i = 0; i < 4; ++i) {
-        history_high = (history_high << 8) | tail[i];
-        history_low = (history_low << 8) | tail[i + 4];
-    }
-}
-
-static void slide_history(void)
-{
-    unsigned half = history_half_size;
-    memmove(history_bytes, history_bytes + half, half);
-    history_base += half;
-    history_position -= half;
-    for (unsigned i = 0; i < history_position; ++i) {
-        int position = match_predecessors[half + i] - half;
-        match_predecessors[i] = position > 0 ? position : 0;
-    }
-    for (unsigned i = 0; i < 16384; ++i) {
-        int position = match_hash_heads[i] - half;
-        match_hash_heads[i] = position > 0 ? position : 0;
-    }
-    match_length = 0;
 }
 
 static void encode_stream(FILE *output, const uint8_t *input, unsigned size, bool continuation)

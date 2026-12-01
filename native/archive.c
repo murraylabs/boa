@@ -66,9 +66,7 @@ static int decode_archive(const char *archive,const char *destination) {
  input_file=fopen(archive,"rb");if(!input_file)die("cannot open archive");
  if(fseek(input_file,0,SEEK_END))die("cannot seek archive");
  long archive_size=ftell(input_file);if(archive_size<8)die("invalid archive size");rewind(input_file);
- const unsigned char magic[5]={'B','O','A',0,0x3a};
- for(unsigned i=0;i<sizeof(magic);i++)if(read_byte()!=magic[i])die("not a BOA 0.58b archive");
- unsigned solid=read_byte(),memory=read_byte();initialize_model(memory);
+ bool solid; unsigned memory=read_archive_header(input_file,&solid);initialize_model(memory);
  if(destination) {
   struct stat st;if(!lstat(destination,&st)||errno!=ENOENT)die("output directory must not already exist");
   /* Stage beside the destination, so publishing is one atomic rename. */

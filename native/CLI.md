@@ -2,7 +2,8 @@
 
 Build from `boa-research` with `make -C native`. Use `native/boa` for the full
 interface. Encoding, decoding and archive management run entirely in C.
-The original BOA 0.58b format and 1–15 MiB model settings are unchanged.
+Settings 1–15 retain the original BOA 0.58b format and model counts.
+Settings 16–8192 use the extended format in [FORMAT.md](FORMAT.md).
 
 ```sh
 # Create or update an ordinary archive; original-style flags.
@@ -39,7 +40,7 @@ gets `.b58`. `--` ends option parsing. `-m 15` is also accepted.
 | `-ps` | Store specified and recursively discovered relative paths |
 | `-Xpattern` | Exclude a specified input path/pattern; repeatable |
 | `-S` | Include hidden/system inputs |
-| `-m1` … `-m15` | Select model memory; defaults to 15 in this reconstruction |
+| `-m1` … `-m8192` | Select model budget in MiB; default 15; i686 maximum 1024 |
 
 For example, searching `DIR/*.*` recursively stores `A.TXT` and `SUB/B.TXT`
 with `-pr`, `DIR/A.TXT` and `DIR/SUB/B.TXT` with `-ps`, or just the basenames
@@ -74,8 +75,9 @@ No overwrite prompt is implemented; move conflicting files aside explicitly.
 
 ## Platform differences and remaining scope
 
-- This is 32-bit x86 Linux C, not a DOS executable. The reconstructed model
-  still uses its recovered address layout. Python is only for research/tests.
+- Builds target x86-64 Linux by default; `make -C native ARCH=32` builds i686.
+  Both use typed host pointers and identical fixed-width model arithmetic.
+  Python is only for research/tests.
 - Disk path lookup follows the host's case sensitivity. Stored pattern matching
   is ASCII-case-insensitive; we do not emulate every DOS locale/wildcard quirk.
 - UTF-8 filenames are converted to CP437 with a 256-byte on-disk limit.
