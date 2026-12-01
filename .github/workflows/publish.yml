@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'New version (for example v0.1.0-rc.2)'
+        description: 'New version (for example v0.2.0-rc.1)'
         required: true
         type: string
 permissions:
@@ -21,12 +21,12 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-      - name: Install 32-bit build and oracle dependencies
+      - name: Install build and oracle dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-multilib libc6-dev-i386 dosbox python3
+          sudo apt-get install -y gcc libc6-dev dosbox python3
       - name: Build C executables
-        run: make -C native ARCH=32
+        run: make -C native ARCH=64
       - name: Prepare checksum-pinned oracle and corpus
         run: python3 scripts/prepare_ci.py
       - name: Test both directions against original BOA
@@ -35,9 +35,10 @@ jobs:
           python3 tests/encoder_compat.py
       - name: Test native CLI and malformed archives
         run: |
-          make -C native ARCH=32 test
+          make -C native ARCH=64 test
           python3 tests/release_tools.py
           python3 tests/release_tags.py
+          python3 tests/release_package.py
       - name: Package tested executable
         env:
           RELEASE_VERSION: ${{ inputs.version }}

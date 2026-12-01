@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the tested Linux/i686 executable with its exact C sources and notes."""
+"""Package the tested Linux/x86-64 executable with its exact C sources and notes."""
 import argparse, hashlib, json, pathlib, re, subprocess, tarfile, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -7,14 +7,14 @@ parser.add_argument('--version', required=True)
 args = parser.parse_args()
 if not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?', args.version):
     parser.error('version must be a safe vMAJOR.MINOR.PATCH tag')
-name = f'boa-{args.version}-linux-i686'
+name = f'boa-{args.version}-linux-x86_64'
 output = ROOT/'dist'; output.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='boa-package-') as temporary:
     stage = pathlib.Path(temporary)/name; stage.mkdir()
     binary = ROOT/'native/boa'
     header = binary.read_bytes()[:20]
-    if header[:5] != b'\x7fELF\x01' or header[18:20] != b'\x03\x00':
-        raise SystemExit('Expected a 32-bit x86 ELF executable')
+    if header[:5] != b'\x7fELF\x02' or header[18:20] != b'\x3e\x00':
+        raise SystemExit('Expected a 64-bit x86 ELF executable')
     target = stage/'boa'; target.write_bytes(binary.read_bytes()); target.chmod(0o755)
     source = stage/'native'; source.mkdir()
     for path in sorted((ROOT/'native').iterdir()):
@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix='boa-package-') as temporary:
     (stage/'DEPENDENCIES.txt').write_text(dependencies+'\n'+versions)
     files = {str(p.relative_to(stage)): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in sorted(stage.rglob('*')) if p.is_file()}
-    (stage/'MANIFEST.json').write_text(json.dumps(dict(version=args.version, platform='linux-i686', files=files), indent=2)+'\n')
+    (stage/'MANIFEST.json').write_text(json.dumps(dict(version=args.version, platform='linux-x86_64', files=files), indent=2)+'\n')
     package = output/(name+'.tar.gz')
     with tarfile.open(package, 'w:gz') as archive:
         archive.add(stage, arcname=name)

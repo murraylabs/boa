@@ -1,14 +1,15 @@
-BOA reconstruction v2 — portable model Linux research build
+BOA reconstruction v0.2.0-rc.1 — Linux x86-64 research build
 
 Includes the C boa executable, matching C sources and command documentation.
 Settings 1–15 retain the original BOA 0.58b format and model counts.
 Larger settings use the experimental 0x3b format; see native/FORMAT.md.
 The default source build is x86-64, with budgets up to 8192 MiB.
-The existing publishing action explicitly builds i686, capped at 1024 MiB.
+This release contains only the Linux x86-64 executable.
+The model learns online; no pretrained weights are included.
 
-Runtime: x86 Linux with 32-bit glibc 2.38 or later and CP437 iconv support.
-The build/test target is Ubuntu 24.04 x86_64 with libc6-i386 installed. This is not a static executable or a native Windows/macOS
-build. Normal use does not need Python, DOSBox or the original BOA executable.
+Runtime: x86-64 Linux with glibc and CP437 iconv support.
+The build/test target is Ubuntu 24.04 x86_64. This is not a static executable
+or a native Windows/macOS build. Normal use does not need Python, DOSBox or the original BOA executable.
 Read DEPENDENCIES.txt in the package for its actual linked libraries.
 
 Usage:
@@ -38,3 +39,9 @@ separators before archive updates, validate explicit-file symlink parents,
 and reject file/directory conflicts among new inputs. CI publication can resume
 partial uploads without replacing already-published bytes. Fresh-clone fixture
 fetching creates its download directory. Regression tests cover these cases.
+
+The portable model preserves legacy stream output at settings 1–15. Larger
+budgets require this decoder and are experimental. Raw/batch signed transform
+guards and lazy member resets are covered by sanitizer regressions. An order
+−1 escape is deliberately rejected; see native/FORMAT.md for this known
+difference from the original decoder.
