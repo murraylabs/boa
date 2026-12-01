@@ -1,9 +1,8 @@
-name: Linux build, original-BOA compatibility and release
+name: Linux build and original-BOA compatibility
 on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,11 +30,7 @@ jobs:
         run: |
           make -C native test
           python3 tests/release_tools.py
-      - name: Package release tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          RELEASE_VERSION: ${{ github.ref_name }}
-        run: python3 scripts/package_release.py --version "$RELEASE_VERSION"
+          python3 tests/release_tags.py
       - name: Preserve test reports and packages
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -46,33 +41,3 @@ jobs:
             evidence/*.log
             dist/*
           if-no-files-found: warn
-      - name: Retain verified package for publication
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: release-package
-          path: dist/*
-          if-no-files-found: error
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: linux
-    concurrency:
-      group: boa-release-${{ github.ref }}
-      cancel-in-progress: false
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: release-package
-          path: dist
-      - name: Publish only the package from the passing build
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RELEASE_VERSION: ${{ github.ref_name }}
-        run: bash scripts/publish_release.sh

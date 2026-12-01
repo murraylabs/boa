@@ -87,8 +87,15 @@ The extended synthetic runs completed: seven paired round trips, with the alphab
 
 `.github/workflows/linux.yml` builds Linux/i686 on Ubuntu 24.04, verifies
 checksum-pinned original BOA/Calgary inputs, and runs both-direction compatibility
-and CLI tests. Version tags package the tested executable with its matching C
-sources and checksums, then publish a GitHub release only after those tests pass.
+and CLI tests. The manual **Publish Linux release** action rebuilds and tests the selected `main`
+commit, then packages its executable, matching C sources and checksums.
+Only `gurumeditati0n` can initiate or rerun publication, and only from `main`.
+To publish, choose Actions → Publish Linux release → Run workflow, select `main`,
+and enter a new version. Approve the pending `release` environment deployment
+with that same account. The environment permits only the `main` branch, requires
+that reviewer, and disables administrator approval bypass. Repository admins
+can still change these policies. Tag pushes and ordinary CI never publish.
+Existing tags must point to the tested commit; published assets are never replaced.
 Tags containing a hyphen are marked prereleases. See `RELEASE.txt` and
 `PROVENANCE.txt` for runtime requirements, supported platforms and source provenance.
 
