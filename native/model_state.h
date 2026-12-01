@@ -1,0 +1,23 @@
+/* Named views of the recovered model's original 32-bit layout.
+ * Keep address knowledge here; new encoder algorithms use the names below.
+ */
+#define model_generation       M32(0x1a610)
+#define match_position         M32(0x1a614)
+#define match_symbol           M32(0x1a618)
+#define match_length           M32(0x1a61c)
+#define history_capacity       M32(0x307d0)
+#define stream_position        M32(0x307f8)
+#define history_base           M32(0x307fc)
+#define history_position       M32(0x30830)
+#define history_bytes          (*(uint8_t **)0x314b0)
+#define history_half_size      M32(0x41ef0)
+#define history_high           M32(0x43050)
+#define history_low            M32(0x31e7c)
+#define match_predecessors     (*(int32_t **)0x31e80)
+#define match_hash_heads       ((int32_t *)0x207d0)
+#define excluded_at            ((uint32_t *)0x310b0)
+#define active_contexts        ((BoaContext **)0x18cd8)
+#define context_succeeded      M32(0x307d4)
+#define first_escape_decision  M32(0x42f40)
+#define run_length_counts      ((uint32_t *)0x42e70)
+#define match_length_counts    ((uint32_t *)0x30800)

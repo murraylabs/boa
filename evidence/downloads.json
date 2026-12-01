@@ -1,0 +1,100 @@
+[
+  {
+    "file": "boa058.zip",
+    "url": "https://www.sac.sk/download/pack/boa058.zip",
+    "bytes": 76048,
+    "sha256": "8576e880e22857d8b00792c69eddcbd5b710b48d1976a655ad97862802d8b3ca",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "ppmz.zip",
+    "url": "https://cbloom.com/src/ppmz.zip",
+    "bytes": 53913,
+    "sha256": "603ca5e6266bb02837083f7d67c0191196b8f50573fea4653652e3c2a4cd7cca",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "ppmz_4gw.zip",
+    "url": "https://cbloom.com/exe/ppmz_4gw.zip",
+    "bytes": 76030,
+    "sha256": "6fdc78c56507826424ab362447800b4ecd20247bae42ad32433cec9a752ef322",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "ppmz.html",
+    "url": "https://cbloom.com/src/ppmz.html",
+    "bytes": 15581,
+    "sha256": "a515a81e22b3ff7a4b464f2cbddf44894f40db8a484e251680d1fed05d297ed9",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "v73alg.txt",
+    "url": "https://cbloom.com/src/v73alg.txt",
+    "bytes": 6411,
+    "sha256": "e56a4ef13ea49782c8a2905b742027134629fac364406c9db1cbe7b1e4223be2",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "v90rep.txt",
+    "url": "https://cbloom.com/src/v90rep.txt",
+    "bytes": 919,
+    "sha256": "315dba3822e4b6b53f5b0cc70f2cf18551dc9149e371a4abcac314bc8cbdfba4",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "calgary.zip",
+    "url": "https://www.mattmahoney.net/dc/calgary.zip",
+    "bytes": 1020495,
+    "sha256": "89e1a01703d24172787330275fb9f738cad356e02f806b98e3d12a4efbf2f8b9",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "dos4gw.exe",
+    "url": "https://archive.scene.org/pub/resources/dos4gw.exe",
+    "bytes": 265396,
+    "sha256": "b8265123ac8a189637448618409ef3ecd2e9f3e1a47062c685a02240f688dec1",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "hrules.htm",
+    "url": "https://www.hutter1.net/prize/hrules.htm",
+    "bytes": 15907,
+    "sha256": "e55d9f96b227e61ec0996adaf36304185d74db8c17093b403bb325240b2dc163",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "dosbox_0.74-3-5build2_amd64.deb",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/d/dosbox/dosbox_0.74-3-5build2_amd64.deb",
+    "bytes": 976622,
+    "sha256": "f7fabe8e4923ec503349f8c7466ab132395e83ba03aa1e382955c09f434c4433",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "libmikmod3_3.3.11.1-7build1_amd64.deb",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/libm/libmikmod/libmikmod3_3.3.11.1-7build1_amd64.deb",
+    "bytes": 133166,
+    "sha256": "5f4e2bf188f4fa8d2a5c29f08ece8295007364b3b42b65768e40bb0337e01e1c",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "libsdl-net1.2_1.2.8-6build1_amd64.deb",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/s/sdl-net1.2/libsdl-net1.2_1.2.8-6build1_amd64.deb",
+    "bytes": 11006,
+    "sha256": "3a060ffbfb07f8046ee78c7211fe67932717bc6a4f52daca9860cd60c3396dd2",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "libsdl-sound1.2_1.0.3-9build3_amd64.deb",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/s/sdl-sound1.2/libsdl-sound1.2_1.0.3-9build3_amd64.deb",
+    "bytes": 79866,
+    "sha256": "3f9bd25454e6642f808247260d0258802586a089ac90b1404fa828a816c47397",
+    "retrieved": "2026-11-30"
+  },
+  {
+    "file": "libsdl1.2debian_1.2.68-2_amd64.deb",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/s/sdl12-compat/libsdl1.2debian_1.2.68-2_amd64.deb",
+    "bytes": 100572,
+    "sha256": "ab96fe60369fe364b00668d811e1a55d4b85ea483be7bbecb31ca18a73216540",
+    "retrieved": "2026-11-30"
+  }
+]

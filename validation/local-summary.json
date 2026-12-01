@@ -1,0 +1,36 @@
+{
+  "original_executable_sha256": "c31bba4489b63d76561e84ecce4fc3f5a5d4900fb85515dc643f57362c41c49f",
+  "encoder_original_decoder": {
+    "archives": 33,
+    "members": 35
+  },
+  "unified_decoder": {
+    "archives": 88,
+    "members": 96
+  },
+  "bidirectional_cases": [
+    "default",
+    "recursive",
+    "path0",
+    "pathr",
+    "paths",
+    "exclude",
+    "system_flag",
+    "solid1",
+    "solid2",
+    "solid7",
+    "solid15"
+  ],
+  "additional_checks": [
+    "recursive_exact_filename_bidirectional",
+    "flat_and_selected_extraction_compared_with_original",
+    "bidirectional_append_replace_delete_and_unchanged_record_preservation",
+    "selected_solid_member",
+    "posix_hidden_system_attributes",
+    "default_extension_and_cwd_extraction",
+    "transactional_failure_checks",
+    "delete_all",
+    "solid_edit_refused"
+  ],
+  "scope": "Local pre-release validation; CI run status is reported separately by GitHub Actions."
+}

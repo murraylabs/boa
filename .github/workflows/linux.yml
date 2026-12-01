@@ -1,0 +1,78 @@
+name: Linux build, original-BOA compatibility and release
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install 32-bit build and oracle dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib libc6-dev-i386 dosbox python3
+      - name: Build C executables
+        run: make -C native
+      - name: Prepare checksum-pinned oracle and corpus
+        run: python3 scripts/prepare_ci.py
+      - name: Test both directions against original BOA
+        run: |
+          python3 tests/archive_parity.py
+          python3 tests/encoder_compat.py
+      - name: Test native CLI and malformed archives
+        run: make -C native test
+      - name: Package release tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: python3 scripts/package_release.py --version "$RELEASE_VERSION"
+      - name: Preserve test reports and packages
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: linux-i686-evidence
+          path: |
+            results/*.json
+            evidence/*.log
+            dist/*
+          if-no-files-found: error
+      - name: Retain verified package for publication
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-package
+          path: dist/*
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: linux
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-package
+          path: dist
+      - name: Publish only the package from the passing build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: |
+          options=()
+          if [[ "$RELEASE_VERSION" == *-* ]]; then options+=(--prerelease); fi
+          gh release create "$RELEASE_VERSION" dist/* --verify-tag \
+            --title "BOA reconstruction $RELEASE_VERSION" \
+            --notes-file RELEASE.txt "${options[@]}"
