@@ -16,7 +16,10 @@ Supported codec behavior includes stored members, compressed members, solid cont
 
 ## Build and source
 
-A normal 64-bit GCC/libc development environment builds the default executable.
+A normal 64-bit GCC/libc development environment builds the default executable
+on a fresh checkout. Subsequent bare `make` and `make test` calls retain the last
+selected architecture in an ignored `.build-config` stamp. Compiler/flag changes
+update that stamp and rebuild; an unchanged build does not recompile.
 Use `make -C native ARCH=32` for i686 (requires GCC multilib and libc32).
 Both ABIs use the same probability model and produce identical archive bytes
 for the same inputs, settings and metadata.

@@ -46,3 +46,12 @@ memory. For the 1 GB enwik9 input, an 8 GiB model leaves some headroom below the
 Hutter 10 GB total-RAM limit, but peak RSS must still be measured on the final
 configuration. The cap is not a promise of contest eligibility or compression
 improvement. A 32-bit build rejects budgets above 1024 MiB.
+
+## Deliberate order −1 escape rejection
+
+An escape from the uniform order −1 context is rejected. The original decoder
+consumed a one-wide arithmetic interval, reset exclusions and continued without
+emitting a byte; this encoder never emits that branch. We retain the explicit
+error so an exhausted/corrupt stream cannot keep taking non-output escapes.
+This is a known decoding difference from the original, covered by a constructed
+escape-stream regression; compatibility claims do not include such streams.

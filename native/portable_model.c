@@ -303,7 +303,9 @@ static void boa_model_reset(void)
     CLEAR(two_frequency); CLEAR(three_frequency); CLEAR(two_order); CLEAR(three_order);
     CLEAR(distinct_frequency); CLEAR(all_unique); CLEAR(match_hash_heads);
 #undef CLEAR
-    memset(match_predecessors, 0, (size_t)history_capacity * sizeof(*match_predecessors));
+    /* Resetting match_hash_heads makes every old predecessor chain unreachable.
+     * boa_model_update writes a slot before publishing its position as a head;
+     * history sliding preserves those links. Unlinked slots need not be cleared. */
     for (unsigned i = 0; i < 10; ++i) run_length_counts[i] = match_length_counts[i] = 1;
     run_length_counts[10] = match_length_counts[10] = 10;
     history_position = model_generation = history_base = match_length = 0;
@@ -516,10 +518,12 @@ static unsigned decode_length(uint32_t *counts)
     return length;
 }
 static uint32_t inverse_transform_write(uint32_t crc, const uint8_t *bytes,
-                                        unsigned size, unsigned filter, unsigned stride)
+                                        unsigned size, int filter, int stride)
 {
     /* Transform boundaries are part of the original format: 32768-byte chunks
-     * within each model-history block, not arbitrary I/O buffer boundaries. */
+     * within each model-history block, not arbitrary I/O buffer boundaries.
+     * Raw/batch decoding historically ignores nonpositive filter/stride values.
+     * Keep them signed; unsigned conversion can wrap channel indices. */
     do {
         uint8_t decoded[32768], shuffled[32768];
         unsigned count = size < sizeof(decoded) ? size : sizeof(decoded);
@@ -527,11 +531,11 @@ static uint32_t inverse_transform_write(uint32_t crc, const uint8_t *bytes,
         if (stride > 1) {
             memcpy(shuffled, decoded, count);
             unsigned source = 0;
-            for (unsigned channel = 0; channel < stride; ++channel)
+            for (unsigned channel = 0; channel < count && channel < (unsigned)stride; ++channel)
                 for (unsigned i = channel; i < count; i += stride) decoded[i] = shuffled[source++];
         }
-        if (filter)
-            for (unsigned channel = 0; channel < filter; ++channel)
+        if (filter > 0)
+            for (unsigned channel = 0; channel < count && channel < (unsigned)filter; ++channel)
                 for (unsigned i = filter + channel; i < count; i += filter)
                     decoded[i] += decoded[i - filter];
         if (fwrite(decoded, 1, count, output_file) != count) die("output error");
@@ -542,7 +546,7 @@ static uint32_t inverse_transform_write(uint32_t crc, const uint8_t *bytes,
     return crc;
 }
 static void boa_decode_stream(unsigned unused_input, unsigned unused_output, bool continuation,
-                               unsigned size, unsigned filter, unsigned stride,
+                               unsigned size, int filter, int stride,
                                void (*notify)(int, int))
 {
     (void)unused_input; (void)unused_output;

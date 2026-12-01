@@ -71,6 +71,12 @@ jobs:
         run: |
           gcc -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer native/boa.c -o work/boa-sanitize
           ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 python3 tests/portable_model.py --binary work/boa-sanitize
+      - name: Check review regressions
+        run: |
+          gcc -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/model_regressions.c -o work/model-regressions
+          gcc -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer native/decoder.c -o work/decoder-sanitize
+          ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 python3 tests/review_regressions.py --boa work/boa64 --decoder work/decoder-sanitize --core work/model-regressions
+          python3 tests/build_architecture.py
       - name: Preserve portability evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
