@@ -12,7 +12,8 @@ The combined `boa` command creates and updates flexible archives, and writes
 solid archives with `-s`. See [CLI compatibility](CLI.md) for all commands, path
 modes, exclusions, platform differences and edit/extraction guarantees.
 
-`-m` selects 1–15 MiB of model memory and defaults to 15. Inputs are memory-mapped,
+`-m` selects 1–8192 MiB (up to 1024 on i686) and defaults to 15.
+Settings above 15 require the extended archive format. Inputs are memory-mapped,
 so this setting is not a total process RAM limit. Files and archives must be
 smaller than 2 GiB. Ordinary members reset the model and use stored fallback if
 compression would expand the payload. Solid members retain/rescale the model
@@ -33,15 +34,14 @@ output is not necessarily byte-identical to the original compressor's output.
 - `range_encoder.h`: the 16-bit arithmetic encoder and delayed carry bits.
 - `encode_model.h`: context selection, symbol/escape intervals, adaptive length
   coding, run/match decisions, and history-window sliding.
-- `model_state.h`: descriptive names for the recovered model's state addresses.
+- `model_state.h`: named adaptive state and probability tables.
 - `codec_runtime.c`: shared allocation, CRC, I/O and recovered-model integration.
-- `model_generated.c`: existing decompiler-derived context tables, eviction,
-  adaptive escape estimates and model updates, shared by encoder and decoder.
+- `portable_model.c`: typed contexts, eviction, adaptive escape estimates and
+  model updates, shared by encoder and decoder.
 
-The new encoder logic is handwritten with named fields and small functions.
-The shared recovered model retains its original address-based representation;
-it has not been rewritten into a portable library. The executables currently
-require 32-bit x86 Linux and libc32. Python is not a build or runtime dependency.
+The encoder and shared model are C with named fields and small functions.
+The default build is x86-64; `ARCH=32` builds i686. Python is not a build or
+runtime dependency. Historical generated code is kept only as a reference.
 
 The important invariant is that encoder and decoder update the same model after
 choosing an interval. Runs and long matches skip symbol-by-symbol updates, so

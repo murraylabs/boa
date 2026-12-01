@@ -139,8 +139,7 @@ static void write_or_edit_archive(const Options *options)
     FILE *output = fdopen(descriptor, "wb");
     if (!output)
         die("cannot open temporary archive stream");
-    const uint8_t header[] = {'B', 'O', 'A', 0, 0x3a, options->solid, memory};
-    write_bytes(output, header, sizeof(header));
+    write_archive_header(output, options->solid, memory);
     for (size_t i = 0; i < inputs.count; ++i) {
         InputFile *entry = &inputs.files[i];
         encode_member_named(output, entry->disk_path, entry->encoded_name,

@@ -13,7 +13,8 @@ native/boa test work/calgary_book2/A.B58
 native/boa decode work/calgary_book2/A.B58 --output results/book2-decoded
 ```
 
-The standalone decoder, including archive parsing and extraction, builds and runs without Python. It compiles from C source and runs without the original BOA executable, DOSBox, Ghidra or Unicorn. The initial reconstruction requires 32-bit x86 Linux and libc32.
+The standalone decoder, including archive parsing and extraction, builds and runs without Python. It compiles from C source and runs without the original BOA executable, DOSBox, Ghidra or Unicorn. The current build defaults to x86-64 Linux; `make -C native ARCH=32` builds i686.
+Model settings above 15 MiB use a new, versioned format; see [native/FORMAT.md](native/FORMAT.md).
 
 ## Reproduce
 
@@ -85,10 +86,12 @@ The extended synthetic runs completed: seven paired round trips, with the alphab
 
 ## CI and release preparation
 
-`.github/workflows/linux.yml` builds Linux/i686 on Ubuntu 24.04, verifies
+`.github/workflows/linux.yml` builds Linux/i686 and x86-64 on Ubuntu 24.04, verifies
 checksum-pinned original BOA/Calgary inputs, and runs both-direction compatibility
-and CLI tests. The manual **Publish Linux release** action rebuilds and tests the selected `main`
-commit, then packages its executable, matching C sources and checksums.
+and CLI tests, plus cross-ABI extended-memory and sanitizer checks.
+The manual **Publish Linux release** action rebuilds and tests the selected `main`
+commit, then packages its i686 executable, matching C sources and checksums.
+That publisher remains i686-only; the 64-bit build is available from source.
 Only `gurumeditati0n` can initiate or rerun publication, and only from `main`.
 To publish, choose Actions → Publish Linux release → Run workflow, select `main`,
 and enter a new version. Approve the pending `release` environment deployment
@@ -103,9 +106,9 @@ To reproduce the CI setup on an Ubuntu x86_64 host, install `gcc-multilib`,
 `libc6-dev-i386`, `dosbox` and `python3`, then run:
 
 ```sh
-make -C native
+make -C native ARCH=32
 python3 scripts/prepare_ci.py
-make -C native test-parity test-encoder test
+make -C native ARCH=32 test-parity test-encoder test
 python3 scripts/package_release.py --version v0.1.0-rc.1
 ```
 

@@ -25,6 +25,6 @@ with tempfile.TemporaryDirectory(prefix='boa-combined-') as temp:
     subprocess.run([str(ROOT/'native/boa-encoder'),'-m','15',str(legacy),str(source)],check=True,capture_output=True)
     assert all(a==legacy.read_bytes() for a in archives),'combined encoder changed archive bytes'
     assert run('--help').returncode==0
-    for args in [[],['test'],['decode'],['-m16',temp/'bad',source],['--unknown',temp/'bad',source],['-e']]:
+    for args in [[],['test'],['decode'],['-m8193',temp/'bad',source],['--unknown',temp/'bad',source],['-e']]:
         assert run(*args).returncode!=0,args
 print('Combined CLI: encoding, extraction, test, original aliases, byte identity and invalid arguments passed')

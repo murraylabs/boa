@@ -99,14 +99,7 @@ static ArchiveIndex index_archive(const char *path)
         index.identity.st_size > INT_MAX)
         die("archive must be a regular file smaller than 2 GiB");
     input_file = index.file;
-    const unsigned char magic[] = {'B', 'O', 'A', 0, 0x3a};
-    for (unsigned i = 0; i < sizeof(magic); ++i)
-        if (read_byte() != magic[i])
-            die("not a BOA 0.58b archive");
-    index.solid = read_byte() != 0;
-    index.memory = read_byte();
-    if (index.memory < 1 || index.memory > 15)
-        die("invalid archive memory setting");
+    index.memory = read_archive_header(index.file, &index.solid);
     for (;;) {
         ArchiveMember member = {.filter = 0, .stride = 1};
         member.start = ftello(index.file);
