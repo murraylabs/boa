@@ -73,5 +73,6 @@ with the original program; preserving context counts preserves compatibility.
 ## Experimental copy mixture
 
 `boa --experimental-copy` selects a separate single-file research format with
-exact-copy predictors and an online integer mixer. See [EXPERIMENTAL.md](EXPERIMENTAL.md)
+copy, context and number experts with learned confidence and a learned-weight
+mixer over them. See [EXPERIMENTAL.md](EXPERIMENTAL.md)
 for commands, memory accounting, model differences and benchmark methodology.

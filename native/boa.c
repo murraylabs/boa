@@ -20,7 +20,7 @@ static int usage(FILE *stream, int status)
         "             -p0 no paths, -pr recursed paths (default), -ps full paths,\n"
         "             -Xpattern exclude, -S include hidden/system\n"
         "Memory above 15 uses the extended format; i686 maximum is 1024 MiB.\n"
-        "Experimental: --experimental-copy encode|decode MEMORY INPUT OUTPUT on|off\n"
+        "Experimental: --experimental-copy encode|decode MEMORY INPUT OUTPUT FEATURES\n"
         "Extensions: --output DIR (extract; default current directory),\n"
         "            --force-compress, -- ends options\n"
         "Missing archive extensions default to .b58. Existing extracted files\n"
